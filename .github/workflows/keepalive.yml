@@ -1,0 +1,17 @@
+# Supabase 무료 프로젝트 자동 정지 방지: 사흘마다 공개 상품 목록을 한 번 읽는다 (공개용 키만 사용)
+name: supabase-keepalive
+on:
+  schedule:
+    - cron: '17 3 */3 * *'   # 사흘마다 UTC 03:17 (한국 12:17)
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supabase에 가볍게 접속
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://ocinamrnkvnmfkkyguxx.supabase.co/rest/v1/product?select=id&limit=1" \
+            -H "apikey: sb_publishable_uQc4kRmXkGxQEeW1W9Yzzw_lvHZ9OtO")
+          echo "응답 코드: $code"
+          test "$code" = "200"
